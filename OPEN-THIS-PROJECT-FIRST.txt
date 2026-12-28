@@ -1,0 +1,19 @@
+GROUP 4 — RESTAURANT MENU API
+
+1. Extract this entire ZIP folder.
+2. In VS Code, choose File > Open Folder and select the extracted GroupFour_Restaurant_Menu_API folder.
+3. The .git folder is included so this copy retains the repository's local Git history and origin remote.
+4. Open the VS Code PowerShell terminal at the project root.
+5. Run: .\mvnw.cmd clean test
+6. Run the API with:
+   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+   .\RUN-API-WINDOWS.ps1
+7. The run script checks Java 21, asks for your PostgreSQL password without displaying it, and starts Spring Boot.
+8. After testing, check Git before pushing:
+   git status -sb
+   git fetch origin
+   Do not push until you have checked whether origin/main has newer commits from teammates.
+
+The ZIP does not contain PostgreSQL itself or a copy of your local database. PostgreSQL 17 and restaurant_menu_db remain installed/stored on your laptop.
+
+The package is based on the uploaded project snapshot. Check for newer teammate commits before pushing changes to GitHub.

@@ -1,95 +1,92 @@
 # Group 4 — Restaurant Menu API
 
-Spring Boot starter project for the Group 4 assignment. The API will manage restaurant menu categories and the menu items that belong to each category. This ZIP contains the shared project foundation and SQL Server connection setup; it is **not yet the completed API**. Each member should add their assigned component in the shared package structure.
+A Spring Boot REST API project for the Group 4 assignment. The API is intended to manage restaurant menu categories and the menu items that belong to each category. This repository contains the shared project foundation and the components committed so far; it is not yet the completed API.
 
 ## Technology
 
-- Java 17 or newer
-- Spring Boot 4.2.1
-- Maven
-- Microsoft SQL Server Database Engine
-- SQL Server Management Studio (SSMS) 22 for database administration
-- Microsoft JDBC Driver 13.6.3
+- Java 21
+- Spring Boot 4.2.1 (the version currently committed on the team's `main` branch)
+- Maven 3.9.11 through the included Windows Maven launcher (`mvnw.cmd`)
+- PostgreSQL 17
+- pgAdmin 4 (optional graphical tool for managing PostgreSQL)
 
-SSMS is the management application. The SQL Server Database Engine must also be installed and running.
+PostgreSQL is the database server. pgAdmin 4 is a graphical administration tool; the API connects directly to PostgreSQL and does not require pgAdmin to remain open.
 
-## 1. Open the project
+## Prerequisites
 
-1. Extract the ZIP file.
-2. Open the extracted `GroupFour_Restaurant_Menu_API` folder in VS Code.
-3. Make sure the folder you opened contains `pom.xml` and `mvnw.cmd` at its top level.
+1. Install a Java 21 JDK and confirm `java -version` reports Java 21.
+2. Install PostgreSQL 17 and make sure its Windows service is running.
+3. Create a database named `restaurant_menu_db` on `localhost`, port `5432`. If it already exists, do not create it again.
+4. Open this repository's root folder in VS Code. The root folder should contain `pom.xml` and `mvnw.cmd`.
 
-## 2. Create the database
+## Database setup
 
-1. Open SSMS and connect to your SQL Server Database Engine.
-2. Open `sql/01-create-database.sql` in a new query window.
-3. Execute the script. It creates `restaurant_menu_db` if it does not already exist.
+The project is configured for:
 
-## 3. Configure the connection
+- Database: `restaurant_menu_db`
+- Host and port: `localhost:5432`
+- JDBC URL: `jdbc:postgresql://localhost:5432/restaurant_menu_db`
+- Default username: `postgres`
+- Password: supplied locally through the `DB_PASSWORD` environment variable
 
-The default connection in `src/main/resources/application.properties` assumes:
+You have already created `restaurant_menu_db` on your development laptop. You do not need to create it again. For a fresh installation, use pgAdmin 4 to right-click **Databases**, choose **Create → Database**, enter `restaurant_menu_db`, and save. The optional script `sql/01-create-database.sql` can also be run once from pgAdmin's Query Tool while connected to the default `postgres` database. PostgreSQL does not support `CREATE DATABASE IF NOT EXISTS`; do not run the script if the database already exists.
 
-- SQL Server is on `localhost` and listening on TCP port `1433`.
-- SQL Server Authentication is enabled.
-- The SQL login is `sa`.
+## Configure the database password and run on Windows
 
-Set your actual SQL Server credentials in the PowerShell terminal before starting the app. Replace the examples with the username and password configured on your SQL Server:
+The included `RUN-API-WINDOWS.ps1` script:
 
-```powershell
-$env:DB_URL = "jdbc:sqlserver://localhost:1433;databaseName=restaurant_menu_db;encrypt=true;trustServerCertificate=true"
-$env:DB_USERNAME = "sa"
-$env:DB_PASSWORD = "YOUR_SQL_SERVER_PASSWORD"
-```
+- selects the Microsoft JDK 21 installation used during this setup when it is present (otherwise it checks the active Java version);
+- sets the local PostgreSQL URL and username for the current terminal session;
+- asks for the PostgreSQL password using a hidden secure prompt; and
+- starts the application with the included Maven launcher.
 
-If you use a named instance such as `SQLEXPRESS`, the URL may instead look like this (use the exact instance name shown in SSMS):
-
-```text
-jdbc:sqlserver://localhost;instanceName=SQLEXPRESS;databaseName=restaurant_menu_db;encrypt=true;trustServerCertificate=true
-```
-
-If your SQL Server uses a different host or TCP port, change `DB_URL` accordingly. `trustServerCertificate=true` is included for local development; do not use it as a production security setting.
-
-## 4. Compile the project
-
-In the VS Code terminal, make sure the current directory is the folder containing `pom.xml`, then run:
+In the VS Code PowerShell terminal, from the repository root, run:
 
 ```powershell
-.\mvnw.cmd -U clean compile
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+.\RUN-API-WINDOWS.ps1
 ```
 
-The included Windows Maven bootstrap script uses an existing Maven installation if available. Otherwise, it downloads Maven 3.9.11 into your user profile. Internet access is needed for the first run and to download project dependencies.
+The password is not saved in the project files. Do not add a real database password to `application.properties`, source code, or a Git commit.
 
-## 5. Run the application
+To compile and run the automated tests separately, use:
 
 ```powershell
-.\mvnw.cmd spring-boot:run
+.\mvnw.cmd clean test
 ```
 
-When the application starts, test these URLs in a browser:
+The first Maven run may download Maven and dependencies, so an internet connection is required.
+
+## Health endpoints
+
+After the application starts, open these URLs in a browser or API client:
 
 - `http://localhost:8080/api/health` — confirms the API is running.
-- `http://localhost:8080/api/health/database` — confirms the application can query SQL Server.
+- `http://localhost:8080/api/health/database` — checks the PostgreSQL connection and reports the connected database name.
 
-The database check should return `"status":"connected"` and the database name. If the application fails during startup, check that the SQL Server Database Engine is running and the connection details are correct.
+A successful database check returns a response similar to:
 
-## 6. Team package structure
+```json
+{
+  "database": "restaurant_menu_db",
+  "status": "connected"
+}
+```
 
-All Java code belongs under `src/main/java/com/group4/restaurantmenu/`:
+## Project structure
+
+Java source code belongs under `src/main/java/com/group4/restaurantmenu/`:
 
 - `controller/` — REST controllers
 - `entity/` — JPA entities
 - `repository/` — Spring Data repositories
 - `service/` — business logic
-- `dto/` — request/response DTOs
+- `dto/` — request and response DTOs
 - `exception/` — exception handling
 - `config/` — shared configuration
 
-See `docs/PROJECT-REQUIREMENTS.md` and `docs/TEAM-RESPONSIBILITIES.md` for the assignment requirements and official division of work.
+See `docs/PROJECT-REQUIREMENTS.md` for the assignment requirements and `docs/TEAM-RESPONSIBILITIES.md` for the team's assigned responsibilities.
 
-## Notes
+## Current implementation status
 
-- The group assignment defines a `Category` with `id`, `name`, and `description` fields.
-- It defines a `MenuItem` with `id`, `name`, `description`, `price`, `available`, and `category` fields.
-- One Category can have many MenuItems. `MenuItem` owns the `@ManyToOne` relationship.
-- Hibernate is configured with `ddl-auto=update`, so after the entity classes are added, Hibernate can create/update the corresponding tables when the application connects to the database.
-- Never commit your real database password to GitHub.
+In the `main`-branch snapshot used to prepare this package, the `Category` entity and the two health endpoints are present. The remaining entities, repositories, services, validation, exception handling, and CRUD endpoints should be added by the assigned team members and reviewed against the shared GitHub branch. Do not assume an endpoint is available until its controller has been added and tested.

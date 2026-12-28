@@ -1,11 +1,5 @@
-/* Run this script in SQL Server Management Studio (SSMS). */
-IF DB_ID(N'restaurant_menu_db') IS NULL
-BEGIN
-    CREATE DATABASE restaurant_menu_db;
-END;
-GO
+-- PostgreSQL database creation script.
+-- Run this once in pgAdmin Query Tool while connected to the default "postgres" database.
+-- Do not run it if restaurant_menu_db already exists.
 
-SELECT name AS database_name
-FROM sys.databases
-WHERE name = N'restaurant_menu_db';
-GO
+CREATE DATABASE restaurant_menu_db;

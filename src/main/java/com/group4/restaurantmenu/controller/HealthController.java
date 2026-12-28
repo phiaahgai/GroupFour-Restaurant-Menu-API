@@ -31,14 +31,14 @@ public class HealthController {
     public ResponseEntity<Map<String, String>> databaseHealth() {
         try {
             String databaseName = jdbcTemplate.queryForObject(
-                    "SELECT DB_NAME()", String.class);
+                    "SELECT current_database()", String.class);
             return ResponseEntity.ok(Map.of(
                     "database", databaseName == null ? "unknown" : databaseName,
                     "status", "connected"));
         } catch (DataAccessException exception) {
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of(
                     "status", "not connected",
-                    "message", "Check the SQL Server service, database URL, username and password."));
+                    "message", "Check the PostgreSQL service, database URL, username and password."));
         }
     }
 }
