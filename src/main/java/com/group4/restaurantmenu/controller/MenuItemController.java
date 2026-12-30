@@ -1,12 +1,12 @@
+package com.group4.restaurantmenu.controller;
+
 // Name: Fatoumata Keita
 // Mat No: 22616061
 // Role: MenuItem Controller
 
-package com.group4.restaurantmenuapi.controller;
-
-import com.group4.restaurantmenuapi.dto.MenuItemRequestDto;
-import com.group4.restaurantmenuapi.dto.MenuItemResponseDto;
-import com.group4.restaurantmenuapi.service.MenuItemService;
+import com.group4.restaurantmenu.dto.MenuItemRequestDto;
+import com.group4.restaurantmenu.dto.MenuItemResponseDto;
+import com.group4.restaurantmenu.service.MenuItemService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +27,6 @@ public class MenuItemController {
     // 1. Get all menu items
     @GetMapping
     public ResponseEntity<List<MenuItemResponseDto>> getAllMenuItems() {
-
         return ResponseEntity.ok(
                 menuItemService.getAllMenuItems()
         );

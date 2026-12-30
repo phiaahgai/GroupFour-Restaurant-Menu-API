@@ -1,58 +1,113 @@
-package com.group4.restaurantmenuapi.service;
+package com.group4.restaurantmenu.service;
 
-import com.group4.restaurantmenuapi.dto.MenuItemRequestDto;
-import com.group4.restaurantmenuapi.dto.MenuItemResponseDto;
+import com.group4.restaurantmenu.dto.MenuItemRequestDto;
+import com.group4.restaurantmenu.dto.MenuItemResponseDto;
+import com.group4.restaurantmenu.entity.Category;
+import com.group4.restaurantmenu.entity.MenuItem;
+import com.group4.restaurantmenu.repository.CategoryRepository;
+import com.group4.restaurantmenu.repository.MenuItemRepository;
+
 import org.springframework.stereotype.Service;
-import java.util.ArrayList;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Service
+@Transactional
 public class MenuItemService {
 
-    private final List<MenuItemResponseDto> items = new ArrayList<>();
-    private final AtomicLong nextId = new AtomicLong(1);
+    private final MenuItemRepository menuItemRepository;
+    private final CategoryRepository categoryRepository;
+
+    public MenuItemService(
+            MenuItemRepository menuItemRepository,
+            CategoryRepository categoryRepository) {
+        this.menuItemRepository = menuItemRepository;
+        this.categoryRepository = categoryRepository;
+    }
 
     public List<MenuItemResponseDto> getAllMenuItems() {
-        return new ArrayList<>(items);
-    }
-
-    public MenuItemResponseDto getMenuItemById(Long id) {
-        return items.stream()
-                .filter(i -> i.getId().equals(id))
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException("Menu item not found: " + id));
-    }
-
-    public List<MenuItemResponseDto> getMenuItemsByCategoryId(Long categoryId) {
-        return items.stream()
-                .filter(i -> categoryId.equals(i.getCategoryId()))
+        return menuItemRepository.findAll()
+                .stream()
+                .map(this::convertToResponseDto)
                 .toList();
     }
 
-    public MenuItemResponseDto createMenuItem(MenuItemRequestDto req) {
-        MenuItemResponseDto dto = new MenuItemResponseDto();
-        dto.setId(nextId.getAndIncrement());
-        dto.setName(req.getName());
-        dto.setDescription(req.getDescription());
-        dto.setPrice(req.getPrice());
-        dto.setAvailable(req.getAvailable());
-        dto.setCategoryId(req.getCategoryId());
-        items.add(dto);
-        return dto;
+    public MenuItemResponseDto getMenuItemById(Long id) {
+        MenuItem item = menuItemRepository.findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Menu item not found: " + id));
+
+        return convertToResponseDto(item);
     }
 
-    public MenuItemResponseDto updateMenuItem(Long id, MenuItemRequestDto req) {
-        MenuItemResponseDto existing = getMenuItemById(id);
-        existing.setName(req.getName());
-        existing.setDescription(req.getDescription());
-        existing.setPrice(req.getPrice());
-        existing.setAvailable(req.getAvailable());
-        existing.setCategoryId(req.getCategoryId());
-        return existing;
+    public List<MenuItemResponseDto> getMenuItemsByCategoryId(Long categoryId) {
+        return menuItemRepository.findAll()
+                .stream()
+                .filter(item -> item.getCategory().getId().equals(categoryId))
+                .map(this::convertToResponseDto)
+                .toList();
+    }
+
+    public MenuItemResponseDto createMenuItem(MenuItemRequestDto requestDto) {
+        Category category = categoryRepository.findById(requestDto.getCategoryId())
+                .orElseThrow(() ->
+                        new RuntimeException("Category not found"));
+
+        MenuItem item = new MenuItem();
+        item.setName(requestDto.getName());
+        item.setDescription(requestDto.getDescription());
+        item.setPrice(requestDto.getPrice());
+        item.setAvailable(requestDto.getAvailable() != null
+                ? requestDto.getAvailable() : true);
+        item.setCategory(category);
+
+        MenuItem savedItem = menuItemRepository.save(item);
+
+        return convertToResponseDto(savedItem);
+    }
+
+    public MenuItemResponseDto updateMenuItem(
+            Long id, MenuItemRequestDto requestDto) {
+
+        MenuItem item = menuItemRepository.findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Menu item not found: " + id));
+
+        Category category = categoryRepository.findById(requestDto.getCategoryId())
+                .orElseThrow(() ->
+                        new RuntimeException("Category not found"));
+
+        item.setName(requestDto.getName());
+        item.setDescription(requestDto.getDescription());
+        item.setPrice(requestDto.getPrice());
+        item.setAvailable(requestDto.getAvailable() != null
+                ? requestDto.getAvailable() : true);
+        item.setCategory(category);
+
+        MenuItem updatedItem = menuItemRepository.save(item);
+
+        return convertToResponseDto(updatedItem);
     }
 
     public void deleteMenuItem(Long id) {
-        items.removeIf(i -> i.getId().equals(id));
+        MenuItem item = menuItemRepository.findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Menu item not found: " + id));
+
+        menuItemRepository.delete(item);
+    }
+
+    private MenuItemResponseDto convertToResponseDto(MenuItem item) {
+        MenuItemResponseDto responseDto = new MenuItemResponseDto();
+
+        responseDto.setId(item.getId());
+        responseDto.setName(item.getName());
+        responseDto.setDescription(item.getDescription());
+        responseDto.setPrice(item.getPrice());
+        responseDto.setAvailable(item.getAvailable());
+        responseDto.setCategoryId(item.getCategory().getId());
+
+        return responseDto;
     }
 }

@@ -1,0 +1,8 @@
+### Create a new category
+POST http://localhost:8080/api/categories
+Content-Type: application/json
+
+{
+  "name": "Main Course",
+  "description": "Main meals served at the restaurant"
+}
